@@ -14,6 +14,7 @@ const userData = fs.mkdtempSync(temporaryPrefix);
 const artifacts = path.join(root, "dist", "smoke");
 const packaged = process.argv.includes("--packaged");
 const restored = process.argv.includes("--restored");
+const screenshots = !process.argv.includes("--no-screenshots");
 const label = `${packaged ? "packaged" : "source"}${restored ? "-restored" : ""}`;
 const receiver = dgram.createSocket("udp4");
 const timer = setTimeout(() => finish(new Error("Electron smoke test timed out")), 20000);
@@ -41,6 +42,7 @@ async function waitFor(win, expression) {
 }
 
 async function capture(win, filename) {
+  if (!screenshots) return;
   // A hidden window needs a compositor frame before capturePage can copy it.
   await new Promise(resolve => setTimeout(resolve, 200));
   const image = await win.webContents.capturePage(undefined, { stayHidden: true, stayAwake: true });
