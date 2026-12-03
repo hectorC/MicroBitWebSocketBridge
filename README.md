@@ -37,6 +37,22 @@ WebSocket shows `listening` when its server is ready. OSC shows `ready to send`
 until the board sends numeric data. Your output selection and OSC destination
 are saved for the next launch.
 
+On **64-bit Linux (x86-64)**, download the `.AppImage` from
+[GitHub Releases](https://github.com/hectorC/MicroBitWebSocketBridge/releases)
+when available, or build it using the instructions below. Make the downloaded
+file executable in your file manager, then open it. Run the following in the folder containing the file,
+using the version you downloaded:
+
+```bash
+app=microbit-cables-bridge-0.3.2-linux-x86_64.AppImage
+chmod +x "$app"
+"./$app"
+```
+
+If the system cannot mount the AppImage with FUSE, add
+`--appimage-extract-and-run` to the launch command. Turn on Bluetooth in
+your system settings before clicking **Connect**.
+
 **3. Connect.** Click **Connect** and pick your micro:bit from the list. Devices
 are named `BBC micro:bit [vatav]`.
 
@@ -148,8 +164,7 @@ check the receiver's UDP port, Active setting, and OSC address scope (`*`).
 For a receiver on another computer, enter that computer's IP address and check
 its firewall allows incoming UDP on the chosen port.
 
-The OSC library is pure JavaScript and UDP uses Node's built-in networking.
-Both Windows and macOS builds use the same implementation.
+The Windows, macOS, and Linux builds use the same OSC implementation.
 
 See [Derivative's OSC In CHOP documentation](https://derivative.ca/UserGuide/OSC_In_CHOP).
 
@@ -164,12 +179,13 @@ npm start
 
 Run `npm test` to check packet encoding, actual UDP/WebSocket delivery, output
 switching, input validation and network-error recovery. GitHub Actions runs
-these tests on both platforms before packaging.
+these tests on all three platforms before packaging.
 
 Run `npm run test:electron` for a hidden-window check of the real UI, preload,
-IPC, UDP delivery and saved settings. After building Windows, use
+IPC, UDP delivery and saved settings. After building Windows or Linux, use
 `npm run test:electron -- --packaged --restored` to check the packaged source
-with an existing OSC configuration. Test screenshots are written to `dist/smoke`.
+with an existing OSC configuration. On Linux without a display, prefix the
+command with `xvfb-run -a`. Test screenshots are written to `dist/smoke`.
 
 ## Building installers
 
@@ -177,20 +193,15 @@ with an existing OSC configuration. Test screenshots are written to `dist/smoke`
 npm run dist
 ```
 
-`electron-builder` can only build a macOS target on macOS, so for both platforms
-push a tag and let CI do it:
-
-```bash
-git tag v0.3.1 && git push origin v0.3.1
-```
+On Linux, run `npm run dist:linux` to build the x86-64 AppImage in `dist/`.
+For a release on all three platforms, set the release version in
+`package.json` and `package-lock.json`, then push a matching `v` tag.
 
 [`.github/workflows/build.yml`](.github/workflows/build.yml) builds on
-`windows-latest` and `macos-latest`, then publishes the Windows installer,
-Windows portable app, and macOS DMG to [GitHub Releases](https://github.com/hectorC/MicroBitWebSocketBridge/releases).
+`windows-latest`, `macos-latest`, and `ubuntu-latest`, then publishes the Windows
+installer, Windows portable app, macOS DMG, and Linux AppImage to
+[GitHub Releases](https://github.com/hectorC/MicroBitWebSocketBridge/releases).
 Students can download those files without a GitHub account.
-
-Keep the tag and the `version` in `package.json` in step; electron-builder takes
-the filename from `package.json`, not the tag.
 
 The Windows installer is per-user, so students don't need admin rights. The
 macOS dmg is universal — one download for both Intel and Apple Silicon.
@@ -249,6 +260,12 @@ bridge after granting access. If the normal scan stays empty, cancel it,
 enable **Show all nearby Bluetooth devices (diagnostic)**, and scan again.
 Select only your own board. The **Activity** log shows which Bluetooth backend
 is in use, whether it sent device list updates, and how many names matched.
-The macOS package uses Core Bluetooth; Windows uses Electron Web Bluetooth.
+The macOS package uses Core Bluetooth. Windows and Linux use Electron Web Bluetooth.
 If Chrome or another computer is connected to the board, disconnect it before
 scanning.
+
+**Linux: no devices appear.** Check that Bluetooth is enabled and that
+`bluetoothctl show` lists a controller with `Powered: yes`. The bridge uses
+the system BlueZ service. If no controller appears, check your adapter and
+that BlueZ is installed and running. If the controller is powered, cancel the
+scan and try **Show all nearby Bluetooth devices (diagnostic)**.

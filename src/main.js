@@ -62,6 +62,9 @@ function createWindow() {
       preload: path.join(__dirname, "preload.js"),
       contextIsolation: true,
       nodeIntegration: false,
+      // Chromium leaves Web Bluetooth off by default on Linux. Enable only
+      // that Blink feature; Electron uses the system BlueZ adapter for BLE.
+      enableBlinkFeatures: process.platform === "linux" ? "WebBluetooth" : undefined,
       backgroundThrottling: false
     }
   });
@@ -188,7 +191,7 @@ ipcMain.handle("output:configure", async (_event, settings) => {
   try {
     const next = validateOutput(settings);
     // Save before changing the transport so a failed save leaves the active
-    // output alone. userData resolves correctly on Windows and macOS.
+    // output alone. Electron resolves the platform's userData directory.
     fs.mkdirSync(path.dirname(settingsPath), { recursive: true });
     fs.writeFileSync(`${settingsPath}.tmp`, JSON.stringify(next, null, 2));
     fs.renameSync(`${settingsPath}.tmp`, settingsPath);

@@ -11,6 +11,17 @@ files:
   - package.json
 beforePack: build/build-mac-ble.cjs
 
+toolsets:
+  # Use the static runtime, which can also extract and run without FUSE.
+  appimage: "1.0.3"
+
+linux:
+  category: Education
+  artifactName: ${name}-${version}-linux-${arch}.${ext}
+  target:
+    - target: AppImage
+      arch: [x64]
+
 mac:
   category: public.app-category.education
   # One universal dmg rather than separate Intel/Apple Silicon downloads. Larger,

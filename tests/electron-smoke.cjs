@@ -52,6 +52,7 @@ async function checkBluetoothPicker(win) {
   // Stand in for the radio and native chooser. Use the actual Electron
   // listener, preload IPC, and renderer to exercise the picker lifecycle.
   const run = (js) => win.webContents.executeJavaScript(js);
+  assert.equal(await run("typeof navigator.bluetooth?.requestDevice"), "function");
   await run(`
     void (navigator.bluetooth.requestDevice = (options) => new Promise((_resolve, reject) => {
       window.bleTest = { options, reject };
@@ -152,6 +153,7 @@ app.on("browser-window-created", (_event, win) => {
   });
 });
 
+const unpacked = { win32: "win-unpacked", linux: "linux-unpacked" };
 require(packaged
-  ? path.join(root, "dist", "win-unpacked", "resources", "app.asar", "src", "main.js")
+  ? path.join(root, "dist", unpacked[process.platform], "resources", "app.asar", "src", "main.js")
   : path.join(root, "src", "main.js"));
